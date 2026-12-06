@@ -35,6 +35,7 @@ import {
   BookOpen, Layers, BarChart, Settings
 } from "lucide-react";
 import JurisdictionToggle from "./JurisdictionToggle";
+import GrokAnmeldung from "./GrokAnmeldung";
 
 const C = {
   bg:         "#F2F2F7",   // systemGroupedBackground
@@ -230,6 +231,7 @@ export default function AppShell() {
 
         {/* Right */}
         <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
+          <GrokAnmeldung appearance="toolbar" />
           <JurisdictionToggle compact />
           <div style={{ width:1, height:18, background:C.separator }} />
           <div style={{ position:"relative" }}>

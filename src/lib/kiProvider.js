@@ -7,7 +7,9 @@
  *   muss NUR diese Datei angepasst werden — kein einziger Button oder
  *   keine einzige Seite muss geändert werden.
  *
- * AKTUELLER MODUS: "base44" (Standard-Cloud-KI)
+ * AKTUELLER MODUS:
+ *   Mit gespeicherter Grok-Anmeldung laufen alle KI-Aufrufe über das
+ *   Grok-Volumen (Gerätecode-Login, cli-chat-proxy). Sonst "base44".
  *
  * ──────────────────────────────────────────────
  * UM AUF EINE OFFLINE-KI ZU WECHSELN:
@@ -23,6 +25,12 @@
  */
 
 import { base44 } from "@/api/base44Client";
+import { hasGrokSession, invokeWithGrokVolume } from "@/lib/grokAuth";
+
+const grokCore = base44.integrations?.Core;
+const originalInvokeLLM = typeof grokCore?.InvokeLLM === "function"
+  ? grokCore.InvokeLLM.bind(grokCore)
+  : null;
 
 // ── Konfiguration ─────────────────────────────────────────────────────────────
 // ⚙️  HIER KANN DER KI-ANBIETER UMGESTELLT WERDEN:
@@ -45,11 +53,20 @@ const OFFLINE_KI_MODEL = "llama3"; // z.B. "llama3", "mistral", "phi3", "gemma"
  * @returns {Promise<Object|string>}
  */
 export async function invokeLLM(params) {
+  if (hasGrokSession()) {
+    return await invokeWithGrokVolume(params);
+  }
   if (KI_MODE === "offline") {
     return await _invokeOfflineLLM(params);
   }
-  // Standard: base44 Cloud-KI
-  return await base44.integrations.Core.InvokeLLM(params);
+  if (!originalInvokeLLM) {
+    throw new Error("KI-Dienst ist nicht verfügbar.");
+  }
+  return await originalInvokeLLM(params);
+}
+
+if (grokCore && originalInvokeLLM) {
+  grokCore.InvokeLLM = (params) => invokeLLM(params);
 }
 
 // ── Offline-KI Adapter ────────────────────────────────────────────────────────

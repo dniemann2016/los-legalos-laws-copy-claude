@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { LogIn, Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
+import GrokAnmeldung from "@/components/GrokAnmeldung";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -46,6 +47,8 @@ export default function Login() {
         <GoogleIcon className="w-5 h-5 mr-2" />
         Continue with Google
       </Button>
+
+      <GrokAnmeldung appearance="login" />
 
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
